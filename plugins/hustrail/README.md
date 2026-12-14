@@ -1,4 +1,4 @@
-# Hustrail 1.1.0
+# Hustrail 1.1.1
 
 Guida un progetto software dall'idea alla pubblicazione: mappa del codice, impatto delle modifiche, controlli, pulizie, per chi inizia e per chi lo fa di mestiere. Uso a proprio rischio: leggi le avvertenze.
 

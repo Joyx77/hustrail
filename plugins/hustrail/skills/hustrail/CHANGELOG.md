@@ -1,5 +1,8 @@
 # Registro delle modifiche
 
+## 1.1.1 — 14 dicembre 2026
+- Corretto: su Windows l’installazione perdeva l’intestazione della skill (fini riga).
+
 ## 1.1.0 — 14 dicembre 2026
 - `ambiente`: programmi necessari al progetto, senza installare niente.
 - `regole`: tre modelli pronti; soglie cambiabili in `regole.json`.

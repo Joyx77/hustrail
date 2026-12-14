@@ -847,7 +847,8 @@ module.exports = function extra(ctx) {
   const BK = path.join(outDir, "backup");
   function salva(files, nota) {
     if (!files.length) { console.log("Indica i file da salvare (percorsi relativi al progetto)."); return 1; }
-    const id = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    let id = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    for (let n = 2, base = id; fs.existsSync(path.join(BK, id)); n++) id = base + "-" + String(n).padStart(3, "0"); // due copie nello stesso secondo
     const dir = path.join(BK, id);
     const manifest = { id, nota: nota || "", file: [] };
     for (const f of files) {
@@ -859,7 +860,17 @@ module.exports = function extra(ctx) {
     }
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "_manifest.json"), JSON.stringify(manifest, null, 1));
+    fs.appendFileSync(path.join(outDir, "diario.md"), `- ${id} — ${manifest.nota || "copia di sicurezza"}: ${manifest.file.map((f) => f.file + (f.esisteva ? "" : " (nuovo)")).join(", ")}\n`);
     console.log(`💾 Copia di sicurezza ${id}: ${manifest.file.length} file salvati.\nPer tornare indietro: node mappa.js ripristina "<progetto>" ${id}`);
+    return 0;
+  }
+  // diario del lavoro: senza testo si legge, con «ok» o «fallito» si annota com'è andato un passo
+  function diario(id, esito, nota) {
+    const file = path.join(outDir, "diario.md");
+    if (!id) { console.log(fs.existsSync(file) ? "# Diario del lavoro (dal primo all'ultimo passo)\n" + fs.readFileSync(file, "utf8") + "Per tornare a prima di un passo: ripristina <progetto> da:<codice>" : "Il diario è vuoto."); return 0; }
+    if (!["ok", "fallito", "annullato"].includes(esito) || !fs.existsSync(path.join(BK, id, "_manifest.json"))) { console.log("Uso: diario <progetto> <codice della copia> ok|fallito|annullato \"cosa è successo\""); return 1; }
+    fs.appendFileSync(file, `  - ${id}: ${esito.toUpperCase()}${nota ? " — " + String(nota).replace(/\s+/g, " ") : ""}\n`);
+    console.log("Annotato.");
     return 0;
   }
   function ripristina(id) {
@@ -868,6 +879,14 @@ module.exports = function extra(ctx) {
       if (!list.length) { console.log("Nessuna copia di sicurezza."); return 0; }
       console.log("Copie di sicurezza disponibili (la più recente in fondo):");
       for (const d of list.slice(-15)) { const m = JSON.parse(fs.readFileSync(path.join(BK, d, "_manifest.json"), "utf8")); console.log(`- ${d}: ${m.file.length} file${m.nota ? " — " + m.nota : ""}`); }
+      return 0;
+    }
+    if (id && id.startsWith("da:")) {
+      // annulla quella copia e tutte le successive, dalla più recente: i file tornano a com'erano prima di quel punto
+      const i = list.indexOf(id.slice(3));
+      if (i < 0) { console.log(`Copia "${id.slice(3)}" non trovata.`); return 1; }
+      for (const d of list.slice(i).reverse()) ripristina(d);
+      fs.appendFileSync(path.join(outDir, "diario.md"), `- ritorno indietro fino a prima di ${id.slice(3)}\n`);
       return 0;
     }
     if (id === "ultima") id = list[list.length - 1];
@@ -882,5 +901,5 @@ module.exports = function extra(ctx) {
     return 0;
   }
 
-  return { controlla, criticita, sarif, stampaControlli, verifica, pagella, schermate, schermateData, navData, foto, salva, ripristina };
+  return { controlla, criticita, sarif, stampaControlli, verifica, pagella, schermate, schermateData, navData, foto, salva, ripristina, diario };
 };

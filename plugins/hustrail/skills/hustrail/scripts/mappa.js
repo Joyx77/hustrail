@@ -27,7 +27,8 @@
 //   node mappa.js fotografa  <progetto> [--rifai] [--pacchetto id] [--telefono]  apre l'app sull'emulatore e fotografa da sola le schermate seguendo i collegamenti
 //   node mappa.js easy       <progetto> [on|off]                modalità easy per chi non programma (spiegazioni semplici); di base è spenta (stile pro)
 //   node mappa.js salva      <progetto> <file…> [--nota "…"] copia di sicurezza dei file prima di modificarli
-//   node mappa.js ripristina <progetto> [id|ultima]          elenca le copie o riporta i file com'erano
+//   node mappa.js diario     <progetto> [id ok|fallito|annullato "nota"]  diario dei passi e del loro esito
+//   node mappa.js ripristina <progetto> [id|ultima|da:id]    elenca le copie o riporta i file com'erano (da:id = quella e tutte le successive)
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -51,7 +52,7 @@ const EXT = {
 const MAX_FILE_BYTES = 1_000_000;
 
 // ---------------------------------------------------------------- argomenti
-const RILASCIO = "1.2.0";
+const RILASCIO = "1.3.0";
 if (process.argv.includes("--version")) { console.log("hustrail " + RILASCIO); process.exit(0); }
 const argv = process.argv.slice(2);
 const flags = {};
@@ -72,7 +73,7 @@ for (let i = 0; i < argv.length; i++) {
 }
 const [cmd, projectArg, ...terms] = pos;
 const COMMANDS = ["costruisci", "riepilogo", "cerca", "spiega", "chi-usa", "percorso", "impatto", "centrali",
-  "controlla", "pagella", "verifica", "schermate", "zona", "foto", "fotografa", "precisa", "easy", "salva", "ripristina", "rischio", "sottosistemi", "skill", "guida", "lingua", "scatti", "regole", "requisiti", "gancio", "ambiente", "agente", "impostazioni", "albero"];
+  "controlla", "pagella", "verifica", "schermate", "zona", "foto", "fotografa", "precisa", "easy", "salva", "ripristina", "diario", "rischio", "sottosistemi", "skill", "guida", "lingua", "scatti", "regole", "requisiti", "gancio", "ambiente", "agente", "impostazioni", "albero"];
 if (!COMMANDS.includes(cmd) || !projectArg) {
   console.error("Uso: node mappa.js <" + COMMANDS.join("|") + "> <cartella-progetto> [testo…]");
   process.exit(1);
@@ -790,6 +791,13 @@ if (cmd === "lingua") {
   if (!depth && fs.existsSync(graphPath)) { try { depth = JSON.parse(fs.readFileSync(graphPath, "utf8")).depth; } catch {} }
   const g = build(depth || 4);
   if (flags.json) console.log(JSON.stringify(g)); else { summary(g); scattiAutomatici(g); }
+} else if (["salva", "ripristina", "diario"].includes(cmd)) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const ignora = path.join(outDir, ".gitignore");
+  if (!fs.existsSync(ignora)) fs.writeFileSync(ignora, "*\n!.gitignore\n!regole.json\n");
+  if (cmd === "salva") process.exitCode = X.salva(terms, flags.nota);
+  else if (cmd === "ripristina") process.exitCode = X.ripristina(terms[0]);
+  else process.exitCode = X.diario(terms[0], terms[1], terms.slice(2).join(" "));
 } else {
   // «solo problemi nuovi» deve vedere anche i file appena aggiunti: la mappa si aggiorna da sola
   const g = cmd === "controlla" && flags.nuovi ? build((() => { try { return JSON.parse(fs.readFileSync(graphPath, "utf8")).depth; } catch { return 4; } })()) : load();
@@ -834,6 +842,4 @@ if (cmd === "lingua") {
     writeHtml(g);
     if (!r.ok) process.exitCode = 2;
   }
-  else if (cmd === "salva") process.exitCode = X.salva(terms, flags.nota);
-  else if (cmd === "ripristina") process.exitCode = X.ripristina(terms[0]);
 }

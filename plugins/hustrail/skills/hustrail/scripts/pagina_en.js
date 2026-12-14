@@ -4,13 +4,13 @@
 
 module.exports = [
   ['<html lang="it">', '<html lang="en">'],
+  ["<p class=\"muted\">Aggiungi <b>tutto</b> in fondo al comando per fargli correggere tutto ciò che può in sicurezza. Alla fine dice cosa resta e perché.</p>","<p class=\"muted\">Add <b>tutto</b> at the end of the command to let it fix everything it safely can. At the end it lists what is left and why.</p>"],
+  ["Prima di modificare i file ne salva una copia e tiene un diario di ogni passo: puoi farli tornare com’erano. Non pubblica niente e non cancella i tuoi dati. Può sbagliare: controlla il risultato.","Before changing files it saves a copy and keeps a diary of every step: you can get them back as they were. It does not publish and does not delete your data. It can make mistakes: check the result."],
+  ["<b>Come si usa:</b> copia il comando e incollalo nella chat di Claude.","<b>How to use it:</b> copy the command and paste it into the Claude chat."],
+  [">Copia il comando</button>",">Copy the command</button>"],
   ["title=\"Hustrail agent: controlla e corregge il progetto per te\"","title=\"Hustrail agent: checks and fixes the project for you\""],
   [">🤖 Agente</button>",">🤖 Agent</button>"],
   ["È un aiutante che fa il giro completo da solo: controlla il progetto, corregge i problemi uno alla volta e prova che tutto funzioni ancora.","A helper that does the whole round by itself: it checks the project, fixes problems one at a time and verifies that everything still works."],
-  ["Decidi tu quanto può fare: di partenza chiede prima di cambiare. Non pubblica niente e non cancella i tuoi dati. Può sbagliare: salva prima una copia del progetto.","You decide how much it can do: by default it asks before changing anything. It does not publish and does not delete your data. It can make mistakes: back up your project first."],
-  ["<b>Come si usa:</b> copia questa frase e incollala nella chat di Claude.","<b>How to use it:</b> copy this sentence and paste it into the Claude chat."],
-  ["Usa Hustrail agent per controllare e correggere il progetto. Chiedimi prima di cambiare qualcosa.","Use Hustrail agent to check and fix the project. Ask me before changing anything."],
-  [">Copia la frase</button>",">Copy the sentence</button>"],
   [">Chiudi</button>",">Close</button>"],
   ["<title>Mappa: ", "<title>Map: "],
   [">mappa del __DATE__<", ">map of __DATE__<"],

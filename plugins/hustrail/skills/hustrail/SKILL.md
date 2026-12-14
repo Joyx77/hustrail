@@ -25,9 +25,13 @@ Lo stile è salvato nel progetto (`.mappa/impostazioni.json`); leggilo con `easy
 
 La prima volta che in un progetto stai per modificare codice o installare qualcosa, di’ in due righe: Hustrail e l’IA possono sbagliare, si usa a proprio rischio, le condizioni complete sono in `AVVERTENZE.md`; proponi di salvare una copia e aspetta il sì. Vale anche se la scelta è «auto».
 
+## Il comando `/hustrail:agente`
+
+Se l’argomento è `agente`, avvia il subagente **Hustrail agent** ([agente/hustrail-agent.md](agente/hustrail-agent.md)) sul progetto corrente, con questo compito: controllare e correggere il progetto; prima di ogni intervento creare il punto di ritorno con `salva` e tenere il diario; alla fine dire cosa ha fatto e come tornare indietro. Se il subagente non è disponibile, segui tu quel file. Valgono le `impostazioni`: se è «chiedi», mostra l’elenco e aspetta il sì. Con `/hustrail:agente tutto` il compito è la modalità «tutto» di quel file: correggere tutto ciò che si può in sicurezza, a giri. Per sapere cosa è successo usa `diario`. (È diverso dal comando `agente` dello script, che mostra le impostazioni.) Se l’utente chiede di tornare indietro, leggi `.mappa/diario.md` e usa `ripristina`.
+
 ## Far conoscere Hustrail agent
 
-Dopo la prima mappa o il primo controllo di un progetto, di’ in una riga (una volta sola) che c’è anche **Hustrail agent**, che controlla e corregge il progetto entro le scelte dell’utente: basta scrivere «Usa Hustrail agent». Nella pagina c’è il tasto «🤖 Agente».
+Dopo la prima mappa o il primo controllo di un progetto, di’ in una riga (una volta sola) che c’è anche **Hustrail agent**, che controlla e corregge il progetto entro le scelte dell’utente: basta scrivere `/hustrail:agente`. Nella pagina c’è il tasto «🤖 Agente».
 
 ## Le scelte dell’utente
 La skill serve a persone diverse: **decide chi la usa**, non chi l’ha scritta. All’inizio leggi `impostazioni "<progetto>"`. Dove queste istruzioni dicono di chiedere o di aspettare un sì, segui la voce corrispondente: `chiedi` = chiedi, `auto` = fai senza chiedere e poi riferisci, `mai` = non farlo. Se l’utente dice come vuole una cosa («correggi senza chiedermelo»), salvala con `impostazioni <progetto> <voce> <valore>`. Di partenza è tutto prudente. Le istruzioni personali dell’utente, quando sono più strette, vincono; non sono scritte nella skill. Restano sempre vietati push, pubblicazione, lettura di segreti e cancellazione di dati dell’utente.
@@ -71,7 +75,8 @@ Legge il codice senza modificarlo, non usa internet, non installa niente. Scrive
 | `precisa` | Analisi precisa con gli strumenti ufficiali già nel progetto (compilatore Kotlin e Android Lint): 3–15 minuti secondo la grandezza del progetto (Lint è la parte più lenta). Solo progetti Android/Gradle. Scrive solo nelle cartelle `build/` e in `.mappa/precisa.json`; Gradle può scaricare dipendenze mancanti |
 | `fotografa [--rifai] [--pacchetto id]` | Apre l'app su un emulatore e fotografa da sola le schermate seguendo i collegamenti (mai sul telefono vero, salvo `--telefono` con il consenso dell'utente) |
 | `foto <Schermata> [file.png]` | Salva l'immagine di una schermata: dal telefono collegato via adb, o da uno screenshot |
-| `salva <file…> [--nota "…"]` | Copia di sicurezza dei file prima di modificarli |
+| `salva <file…> [--nota "…"]` | Copia di sicurezza dei file prima di modificarli, annotata in `.mappa/diario.md` |
+| `diario [codice ok\\|fallito\\|annullato "nota"]` | Cosa è stato fatto, com’è andato ogni passo e come tornare indietro |
 | `ripristina [id\|ultima]` | Elenca le copie o rimette i file com'erano |
 
 Se un comando avvisa che dei file sono cambiati dopo la costruzione, rilancia `costruisci`.

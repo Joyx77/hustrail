@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## 1.3.0 — 14 dicembre 2026
+- Modalità «tutto»: l’agente corregge a giri tutto ciò che può in sicurezza. Comando `diario` per vedere com’è andato ogni passo.
+- Comando per Hustrail agent con punto di ritorno e diario del lavoro; corretto il tasto che non copiava.
+
 ## 1.2.0 — 14 dicembre 2026
 - Tasto «Agente» nella pagina della mappa: spiega Hustrail agent e copia la frase per usarlo.
 

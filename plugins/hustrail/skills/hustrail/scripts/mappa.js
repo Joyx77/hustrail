@@ -27,6 +27,7 @@
 //   node mappa.js fotografa  <progetto> [--rifai] [--pacchetto id] [--telefono]  apre l'app sull'emulatore e fotografa da sola le schermate seguendo i collegamenti
 //   node mappa.js easy       <progetto> [on|off]                modalità easy per chi non programma (spiegazioni semplici); di base è spenta (stile pro)
 //   node mappa.js salva      <progetto> <file…> [--nota "…"] copia di sicurezza dei file prima di modificarli
+//   node mappa.js risparmio  <progetto> [file aperti…]      stima dei token non letti, da mettere in fondo al report
 //   node mappa.js diario     <progetto> [id ok|fallito|annullato "nota"]  diario dei passi e del loro esito
 //   node mappa.js ripristina <progetto> [id|ultima|da:id]    elenca le copie o riporta i file com'erano (da:id = quella e tutte le successive)
 "use strict";
@@ -52,7 +53,7 @@ const EXT = {
 const MAX_FILE_BYTES = 1_000_000;
 
 // ---------------------------------------------------------------- argomenti
-const RILASCIO = "1.3.0";
+const RILASCIO = "1.3.1";
 if (process.argv.includes("--version")) { console.log("hustrail " + RILASCIO); process.exit(0); }
 const argv = process.argv.slice(2);
 const flags = {};
@@ -73,7 +74,7 @@ for (let i = 0; i < argv.length; i++) {
 }
 const [cmd, projectArg, ...terms] = pos;
 const COMMANDS = ["costruisci", "riepilogo", "cerca", "spiega", "chi-usa", "percorso", "impatto", "centrali",
-  "controlla", "pagella", "verifica", "schermate", "zona", "foto", "fotografa", "precisa", "easy", "salva", "ripristina", "diario", "rischio", "sottosistemi", "skill", "guida", "lingua", "scatti", "regole", "requisiti", "gancio", "ambiente", "agente", "impostazioni", "albero"];
+  "controlla", "pagella", "verifica", "schermate", "zona", "foto", "fotografa", "precisa", "easy", "salva", "ripristina", "diario", "risparmio", "rischio", "sottosistemi", "skill", "guida", "lingua", "scatti", "regole", "requisiti", "gancio", "ambiente", "agente", "impostazioni", "albero"];
 if (!COMMANDS.includes(cmd) || !projectArg) {
   console.error("Uso: node mappa.js <" + COMMANDS.join("|") + "> <cartella-progetto> [testo…]");
   process.exit(1);
@@ -383,6 +384,25 @@ function scattiAutomatici(g) {
     require("./esplora.js")({ root, outDir, screens, nav: X.navData(g, screens), opts: { vecchie: [...vecchie] } });
     writeHtml(g);
   } catch (e) { console.log("Foto automatiche non riuscite: " + String(e.message).split("\n")[0]); }
+}
+
+// stima dei token non letti: tutto il codice del progetto contro i soli file aperti (4 caratteri ≈ 1 token).
+// Senza elenco si usano i file salvati prima delle modifiche. È il confronto più favorevole: lo dice la frase.
+function risparmio(g, aperti) {
+  const peso = (id) => { try { return fs.statSync(path.join(root, id)).size; } catch { return 0; } };
+  const ids = new Set(g.nodes.map((n) => n.id));
+  let nomi = aperti.map((f) => rel(path.resolve(root, f)));
+  if (!nomi.length) {
+    const bk = path.join(outDir, "backup");
+    try { nomi = fs.readdirSync(bk).flatMap((d) => JSON.parse(fs.readFileSync(path.join(bk, d, "_manifest.json"), "utf8")).file.map((f) => f.file)); } catch {}
+  }
+  const letti = [...new Set(nomi)].filter((f) => ids.has(f));
+  if (!letti.length) return console.log("Nessuna stima: indica i file del progetto che hai aperto (risparmio <progetto> file1 file2 …).");
+  const token = Math.round((g.nodes.reduce((a, n) => a + peso(n.id), 0) - letti.reduce((a, f) => a + peso(f), 0)) / 4);
+  // sotto questa cifra non c'è niente di cui vantarsi
+  if (token < 2000) return console.log("Nessuna stima: hai aperto quasi tutto il progetto.");
+  const tondo = Number(token.toPrecision(2)).toLocaleString("it-IT");
+  console.log(`💡 Stima: circa ${tondo} token in meno rispetto a leggere tutto il codice (aperti ${letti.length} file su ${g.nodes.length}).`);
 }
 
 function writeHtml(graph) {
@@ -807,6 +827,7 @@ if (cmd === "lingua") {
   else if (cmd === "chi-usa") chiUsa(g, terms.join(" "));
   else if (cmd === "percorso") percorso(g, terms[0], terms[1]);
   else if (cmd === "impatto") impatto(g, terms.join(" "));
+  else if (cmd === "risparmio") risparmio(g, terms);
   else if (cmd === "centrali") centrali(g);
   else if (cmd === "skill") { elencoSkill(g); writeHtml(g); }
   else if (cmd === "rischio") { const R = I.rischio(g, { base: flags.base, passi: flags.passi }); if (flags.json) console.log(JSON.stringify(R)); else I.stampaRischio(R); process.exitCode = R.livello === "alto" ? 2 : 0; }

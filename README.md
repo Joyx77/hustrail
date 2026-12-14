@@ -1,6 +1,14 @@
-# Hustrail 1.3.0
+# Hustrail 1.3.1
 
 Guida un progetto software dall'idea alla pubblicazione: mappa del codice, impatto delle modifiche, controlli, pulizie, per chi inizia e per chi lo fa di mestiere. Uso a proprio rischio: leggi le avvertenze.
+
+## Comandi principali
+
+| Scrivi in Claude Code | Cosa fa |
+|---|---|
+| `/hustrail:hustrail` | Guida il progetto: mappa, controlli, prossimo passo |
+| `/hustrail:agente` | L'agente controlla e corregge secondo le tue scelte |
+| `/hustrail:agente tutto` | L'agente corregge tutto ciò che può in sicurezza, poi dice cosa resta |
 
 ## Installazione
 

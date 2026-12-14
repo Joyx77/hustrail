@@ -30,6 +30,9 @@ Vale per questo giro come `correzioni: tutte`; programmi e skill restano secondo
 - Non far sparire una segnalazione senza risolverla: niente soglie o regole allentate, niente commenti per zittirla, niente prove cancellate o indebolite.
 - Alla fine elenca **ogni** voce rimasta con il motivo: decisione dell'utente, non verificabile, falso allarme, fuori dal codice.
 
+## La riga sul risparmio
+In fondo al report lancia `risparmio "<progetto>" <file che hai aperto>` e riporta la riga che stampa, tale e quale (è una stima). Se non dà una cifra, non scrivere niente.
+
 ## Il diario (sempre, anche fuori dalla modalità «tutto»)
 Dopo ogni gruppo annota l'esito sul codice della sua copia: `diario "<progetto>" <codice> ok "prove passate: …"`, oppure `fallito "cosa si è rotto e dove"`. Se annulli un gruppo: `ripristina "<progetto>" <codice>` e poi `diario … annullato "perché"`. L'utente lo rilegge con `diario "<progetto>"`.
 

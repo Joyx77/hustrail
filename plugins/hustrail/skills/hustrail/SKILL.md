@@ -1,5 +1,6 @@
 ---
 name: hustrail
+argument-hint: "[agente | agente tutto]  (aggiungi tutto per correggere tutto)"
 description: Guida un progetto software dall'idea alla pubblicazione, per chi inizia e per professionisti. Prima del codice: capire cosa si costruisce, struttura, regole, skill utili. Sul codice (Kotlin/Android, Java, JS/TS, Python; mappa di base per Swift, Dart, C#, Go, PHP): mappa di file, funzioni, schermate e sottosistemi; impatto e rischio delle modifiche (cosa si rompe); controlli statici di sicurezza, segreti, test mancanti e codice morto, con JSON/SARIF e conferma di compilatore Kotlin e Android Lint; regole d'architettura per CI; pagella; correzioni con backup. Modalità easy per chi non programma. Usare quando l'utente lancia /hustrail; vuole iniziare un progetto o organizzarlo bene; chiede di mappare, analizzare, controllare o riorganizzare codice; descrive un bug della sua app; oppure, se esiste .mappa/grafo.json, per domande su struttura e dipendenze prima di cercare nei file.
 ---
 
@@ -29,9 +30,13 @@ La prima volta che in un progetto stai per modificare codice o installare qualco
 
 Se l’argomento è `agente`, avvia il subagente **Hustrail agent** ([agente/hustrail-agent.md](agente/hustrail-agent.md)) sul progetto corrente, con questo compito: controllare e correggere il progetto; prima di ogni intervento creare il punto di ritorno con `salva` e tenere il diario; alla fine dire cosa ha fatto e come tornare indietro. Se il subagente non è disponibile, segui tu quel file. Valgono le `impostazioni`: se è «chiedi», mostra l’elenco e aspetta il sì. Con `/hustrail:agente tutto` il compito è la modalità «tutto» di quel file: correggere tutto ciò che si può in sicurezza, a giri. Per sapere cosa è successo usa `diario`. (È diverso dal comando `agente` dello script, che mostra le impostazioni.) Se l’utente chiede di tornare indietro, leggi `.mappa/diario.md` e usa `ripristina`.
 
+## La riga sul risparmio, in fondo al report
+
+Quando finisci un lavoro in cui hai usato la mappa per aprire solo una parte del codice, lancia `risparmio <progetto> <file che hai davvero aperto>` e metti in fondo al report la riga che stampa, tale e quale: è una stima. Se non stampa la cifra, non scrivere niente. Non inventare numeri e non arrotondare in su.
+
 ## Far conoscere Hustrail agent
 
-Dopo la prima mappa o il primo controllo di un progetto, di’ in una riga (una volta sola) che c’è anche **Hustrail agent**, che controlla e corregge il progetto entro le scelte dell’utente: basta scrivere `/hustrail:agente`. Nella pagina c’è il tasto «🤖 Agente».
+Dopo la prima mappa o il primo controllo di un progetto, di’ in una riga (una volta sola) che c’è anche **Hustrail agent**, che controlla e corregge il progetto entro le scelte dell’utente: basta scrivere `/hustrail:agente` (controlla e corregge) oppure `/hustrail:agente tutto` (corregge tutto ciò che può in sicurezza): nominali tutti e due. Nella pagina c’è il tasto «🤖 Agente».
 
 ## Le scelte dell’utente
 La skill serve a persone diverse: **decide chi la usa**, non chi l’ha scritta. All’inizio leggi `impostazioni "<progetto>"`. Dove queste istruzioni dicono di chiedere o di aspettare un sì, segui la voce corrispondente: `chiedi` = chiedi, `auto` = fai senza chiedere e poi riferisci, `mai` = non farlo. Se l’utente dice come vuole una cosa («correggi senza chiedermelo»), salvala con `impostazioni <progetto> <voce> <valore>`. Di partenza è tutto prudente. Le istruzioni personali dell’utente, quando sono più strette, vincono; non sono scritte nella skill. Restano sempre vietati push, pubblicazione, lettura di segreti e cancellazione di dati dell’utente.
@@ -75,6 +80,7 @@ Legge il codice senza modificarlo, non usa internet, non installa niente. Scrive
 | `precisa` | Analisi precisa con gli strumenti ufficiali già nel progetto (compilatore Kotlin e Android Lint): 3–15 minuti secondo la grandezza del progetto (Lint è la parte più lenta). Solo progetti Android/Gradle. Scrive solo nelle cartelle `build/` e in `.mappa/precisa.json`; Gradle può scaricare dipendenze mancanti |
 | `fotografa [--rifai] [--pacchetto id]` | Apre l'app su un emulatore e fotografa da sola le schermate seguendo i collegamenti (mai sul telefono vero, salvo `--telefono` con il consenso dell'utente) |
 | `foto <Schermata> [file.png]` | Salva l'immagine di una schermata: dal telefono collegato via adb, o da uno screenshot |
+| `risparmio [file aperti…]` | Stima dei token non letti, per il report |
 | `salva <file…> [--nota "…"]` | Copia di sicurezza dei file prima di modificarli, annotata in `.mappa/diario.md` |
 | `diario [codice ok\\|fallito\\|annullato "nota"]` | Cosa è stato fatto, com’è andato ogni passo e come tornare indietro |
 | `ripristina [id\|ultima]` | Elenca le copie o rimette i file com'erano |

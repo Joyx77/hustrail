@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## 1.3.1 — 14 dicembre 2026
+- Il comando «agente tutto» è più visibile: due bottoni nella pagina, suggerimento del comando e tabella dei comandi.
+- In fondo al report, la stima dei token risparmiati (comando `risparmio`).
+
 ## 1.3.0 — 14 dicembre 2026
 - Modalità «tutto»: l’agente corregge a giri tutto ciò che può in sicurezza. Comando `diario` per vedere com’è andato ogni passo.
 - Comando per Hustrail agent con punto di ritorno e diario del lavoro; corretto il tasto che non copiava.

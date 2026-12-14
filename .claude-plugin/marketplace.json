@@ -1,0 +1,16 @@
+{
+  "name": "hustrail",
+  "owner": {
+    "name": "SevenCt"
+  },
+  "metadata": {
+    "description": "Guida un progetto software dall'idea alla pubblicazione: mappa del codice, impatto delle modifiche, controlli, pulizie, per chi inizia e per chi lo fa di mestiere. Uso a proprio rischio: leggi le avvertenze."
+  },
+  "plugins": [
+    {
+      "name": "hustrail",
+      "source": "./plugins/hustrail",
+      "description": "Guida un progetto software dall'idea alla pubblicazione: mappa del codice, impatto delle modifiche, controlli, pulizie, per chi inizia e per chi lo fa di mestiere. Uso a proprio rischio: leggi le avvertenze."
+    }
+  ]
+}

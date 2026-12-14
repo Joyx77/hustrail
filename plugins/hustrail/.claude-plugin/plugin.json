@@ -1,0 +1,9 @@
+{
+  "name": "hustrail",
+  "version": "1.1.0",
+  "description": "Guida un progetto software dall'idea alla pubblicazione: mappa del codice, impatto delle modifiche, controlli, pulizie, per chi inizia e per chi lo fa di mestiere. Uso a proprio rischio: leggi le avvertenze.",
+  "author": {
+    "name": "SevenCt"
+  },
+  "license": "Apache-2.0"
+}

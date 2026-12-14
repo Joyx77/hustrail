@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mappa: __TITLE__</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f6f3;--fg:#1c1917;--muted:#78716c;--line:#d6d3d1;--panel:#fff;--accent:#ea580c;--accent2:#0ea5e9;--phone:#1c1917}
+@media (prefers-color-scheme:dark){:root{--bg:#161412;--fg:#f5f5f4;--muted:#a8a29e;--line:#3f3a36;--panel:#23201d;--phone:#0c0a09}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header b{font-size:15px}.sp{flex:1}.muted{color:var(--muted);font-size:12px}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.tabs button{border:0;background:transparent;color:var(--fg);padding:7px 13px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff}
+.hidden{display:none!important}
+input,select{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
+button.b{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:6px 11px;cursor:pointer;font:inherit}
+button.b:hover{border-color:var(--accent)}button.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- vista percorsi ---------- */
+#flow{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}
+#stage{position:relative;overflow:hidden;cursor:grab;background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 0) 0 0/22px 22px}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+#world.drag{transition:none}
+#wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.wire{fill:none;stroke:color-mix(in srgb,var(--muted) 45%,transparent);stroke-width:2;stroke-dasharray:6 7;animation:flow 1.6s linear infinite}
+.wire.dim{opacity:.12}.wire.hot{stroke:var(--accent);stroke-width:3.5;opacity:1;stroke-dasharray:10 8}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.wlabel{font-size:12px;fill:var(--fg);paint-order:stroke;stroke:var(--bg);stroke-width:4px;opacity:0;transition:opacity .3s}
+.wlabel.show{opacity:1;font-weight:600}
+.dot{fill:var(--accent);filter:drop-shadow(0 0 6px var(--accent))}
+.scr{position:absolute;width:170px;text-align:center;transition:transform .35s,opacity .35s;cursor:pointer}
+.scr .ph{width:170px;height:350px;border:7px solid var(--phone);border-radius:26px;overflow:hidden;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.12);position:relative;transition:box-shadow .35s}
+.scr .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.scr .ph .no{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:8px;color:var(--muted);font-size:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent2) 12%,var(--panel)),var(--panel))}
+.scr .ph .no b{font-size:15px;color:var(--fg)}
+.scr .t{margin-top:8px;font-weight:600;font-size:13.5px}
+.scr .start{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent2);color:#fff;font-size:11px;padding:2px 9px;border-radius:99px;z-index:2;white-space:nowrap}
+.scr.dim{opacity:.25}.scr.hot{transform:scale(1.08);z-index:5}.scr.hot .ph{box-shadow:0 0 0 4px var(--accent),0 14px 40px rgba(234,88,12,.35)}
+.scr.sel .ph{box-shadow:0 0 0 4px var(--accent2),0 14px 40px rgba(14,165,233,.3)}
+#side{border-left:1px solid var(--line);background:var(--panel);padding:14px;overflow:auto}
+#side h2{font-size:12px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+#side h1{font-size:18px;margin:4px 0}
+#side ul{margin:0;padding-left:0;list-style:none}#side li{padding:6px 8px;border-radius:7px;cursor:pointer;margin:2px 0;border:1px solid transparent}
+#side li:hover{border-color:var(--line)}#side li small{color:var(--muted)}
+#tour{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(760px,92%);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;display:flex;flex-direction:column;gap:8px;z-index:20}
+#tour .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cap{font-size:15px;min-height:2.6em}
+#bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
+#help{position:absolute;top:12px;left:12px;z-index:20;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+
+/* ---------- vista schede ---------- */
+#app{flex:1;overflow:auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card .phone{aspect-ratio:9/19;border:6px solid var(--phone);border-radius:22px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:12px;padding:0}
+.card .phone img{width:100%;height:100%;object-fit:cover}
+.card h3{margin:0;font-size:15px}.k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}.v{font-size:12.5px;word-break:break-word}
+
+/* ---------- vista esperti ---------- */
+#exp{flex:1;display:grid;grid-template-columns:1fr 340px;min-height:0}
+canvas{width:100%;height:100%;display:block;cursor:grab}
+#exp aside{border-left:1px solid var(--line);background:var(--panel);padding:14px;overflow:auto}
+#exp h2{font-size:12px;margin:14px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+#exp ul{margin:0;padding-left:16px}#exp li{margin:2px 0;cursor:pointer;word-break:break-all}
+/* ---------- criticità ---------- */
+#fix{flex:1;overflow:auto;padding:18px}
+.issue{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--g);border-radius:10px;padding:10px 12px;margin:8px 0}
+.issue .w{font-size:12px;color:var(--muted)}.issue p{margin:4px 0}.issue .ask{font-size:12.5px;background:var(--bg);border:1px dashed var(--line);border-radius:7px;padding:5px 8px;display:flex;gap:8px;align-items:center}
+.issue .ask span{flex:1}.g-alta{--g:#dc2626}.g-media{--g:#ea580c}.g-bassa{--g:#ca8a04}
+.badge{position:absolute;top:8px;right:8px;z-index:3;background:#dc2626;color:#fff;border-radius:99px;font-size:11px;padding:2px 8px;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.badge.vecchia{top:auto;bottom:8px;background:#64748b}.badge.media{background:#ea580c}.badge.bassa{background:#ca8a04}
+.card{position:relative}
+button.b.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (max-width:900px){#flow{grid-template-columns:1fr 230px}#exp{grid-template-columns:1fr 240px}#help{max-width:250px}}
+@media (prefers-reduced-motion:reduce){.wire{animation:none}#world{transition:none}}
+</style></head><body>
+<header><b>__TITLE__</b><span class="muted">mappa del __DATE__</span><span class="muted" id="tipoBox"></span><span class="sp"></span>
+<button class="b" id="tGuide" title="Modalità easy: spiegazioni in parole semplici per chi non programma">🎓 Easy</button><div class="tabs"><button id="tFlow">🎬 Percorsi</button><button id="tApp">📱 Schermate</button><button id="tExp">🧩 Vista esperti</button><button id="tFix">🚦 Da sistemare</button></div></header>
+
+<main id="fix" class="hidden"><div style="max-width:900px;margin:0 auto">
+<h2 style="margin:4px 0 2px">Cosa sistemare nella tua app</h2>
+<p class="muted">Controlli automatici sul codice, dal più importante al meno importante. Sono indicativi: prima di cambiare qualcosa, chiedi a Claude di verificarlo. Copia la frase «Chiedi a Claude» e incollala nella chat.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="b" id="vLista">📋 Elenco completo</button><button class="b" id="vPasso">➡️ Prossimo passo</button></div>
+<div id="stepBox" class="hidden"></div>
+<div id="filtri" class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="b on" data-g="">Tutte</button><button class="b" data-g="alta">🔴 Urgenti</button><button class="b" data-g="media">🟠 Importanti</button><button class="b" data-g="bassa">🟡 Migliorie</button><button class="b" data-g="pulizia">🧹 Codice che non serve</button><button class="b" data-g="confermate">✔ Confermate</button></div>
+<div id="precBox"></div><div id="cleanBox"></div><div id="skillBox"></div><div id="archList"></div><div id="fixList"></div></div></main>
+
+<section id="flow"><div id="stage"><div id="world"><svg id="wires"></svg></div>
+<div id="help"><b>Come si muove la tua app.</b> Ogni telefono è una schermata, le frecce sono i pulsanti che portano da una all'altra. Premi <b>▶ Guarda</b> per vedere un percorso animato, oppure clicca una schermata. <a href="#" id="hideHelp">Ho capito</a></div>
+<div id="tour"><div id="cap">Scegli un percorso e premi ▶.</div><div id="bar"><i></i></div>
+<div class="row"><select id="paths"></select><button class="b" id="prev">⏮</button><button class="b pri" id="play">▶ Guarda</button><button class="b" id="next">⏭</button><span class="sp"></span><button class="b" id="fitB">⤢ Adatta</button></div></div></div>
+<aside id="side"></aside></section>
+
+<main id="app" class="hidden"><p class="muted" style="max-width:760px">Ogni scheda è una schermata dell'app: com'è fatta, chi la gestisce e quali dati usa.</p>
+<p><input id="qa" placeholder="Cerca una schermata…" style="width:320px"></p><div class="grid" id="cards"></div></main>
+
+<section id="exp" class="hidden"><canvas id="c"></canvas>
+<aside><div class="muted">Mappa dei file del codice. Rotella = zoom, trascina = sposta, clic = dettagli</div>
+<p><input id="q" placeholder="Cerca file o simbolo…" style="width:100%"></p><p class="muted" id="colBy">Colori: <button class="b" data-c="group">cartelle</button> <button class="b" data-c="sub">sottosistemi</button></p><div id="info" class="muted">Clicca un nodo per vedere cosa usa e chi lo usa.</div></aside></section>
+
+<script>
+const D=__DATA__;
+let G=(()=>{try{const v=localStorage.getItem('mappa-guida');if(v!==null)return v==='1'}catch(_){}return D.modo==='easy'})();
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const nice=s=>s.replace(/(Screen|Schermata|Page|Pagina)$/,'').replace(/([a-z0-9])([A-Z])/g,'$1 $2')||s;
+const S=new Map(D.screens.map(s=>[s.name,s]));
+const NAV=(D.nav&&D.nav.edges||[]).filter(e=>S.has(e.from)&&S.has(e.to));
+const START=D.nav&&D.nav.start&&S.has(D.nav.start)?D.nav.start:null;
+const avviso=s=>s.vecchia?'<span class="badge vecchia">foto non aggiornata</span>':'';
+const act=e=>e.labels&&e.labels.length?e.labels[0]:'apri «'+nice(e.to)+'»';
+/* criticità per file */
+const CT=(D.crit&&D.crit.T)||[],CF=(D.crit&&D.crit.F)||[];
+const up=(v,f)=>{const s=Array.isArray(v)?v.map(p=>typeof p==='number'?CT[p]:p).join(''):v;return typeof s==='string'&&f?s.split(String.fromCharCode(1)).join(f):s};
+const CRIT=((D.crit&&D.crit.file)||[]).map(c=>{const f=typeof c.file==='number'?CF[c.file]:c.file,o={...c,file:f};for(const k of ['chiedi','cosa','consiglio','tecnico'])if(k in c)o[k]=up(c[k],f);return o}),ARCH=(D.crit&&D.crit.architettura)||[],PZ=(D.crit&&D.crit.pulizia)||null;
+const byFile=new Map();for(const c of CRIT){if(!byFile.has(c.file))byFile.set(c.file,[]);byFile.get(c.file).push(c)}
+const worst=list=>list.some(c=>c.gravita==='alta')?'alta':list.some(c=>c.gravita==='media')?'media':'bassa';
+const badge=file=>{const l=byFile.get(file);return l&&l.length?'<span class="badge '+worst(l)+'" title="Cose da sistemare">⚠ '+l.length+'</span>':''};
+const GL={alta:'🔴 Urgente',media:'🟠 Importante',bassa:'🟡 Miglioria'};
+const SKM=(D.crit&&D.crit.skillMap)||{};
+document.getElementById('tipoBox').textContent=D.tipo?' · '+D.tipo:'';
+const skillDi=c=>c.skill||SKM[c.regola]||'';
+const skillTag=c=>skillDi(c)?' · 🧰 skill <b>'+esc(skillDi(c))+'</b>':'';
+// skill abbinata (non fissa): la nomina solo se si preme il secondo pulsante
+const skillBtn=(c,ask)=>!c.skill&&SKM[c.regola]?'<button class="b cp" data-t="'+esc(ask+' Usa la skill '+SKM[c.regola]+' per verificare e correggere.')+'">Copia con skill</button>':'';
+function issueHtml(c,withFile){
+  const loc=withFile&&c.file?' · <a href="#" data-f="'+esc(c.file)+'">'+esc(c.file)+(c.riga?':'+c.riga:'')+'</a>':(c.riga?' · riga '+c.riga:'');
+  if(!G&&c.tecnico){const ask=c.chiediPro||('/hustrail ['+c.regola+'] '+(c.file?c.file+(c.riga?':'+c.riga:''):'')+' — '+c.tecnico+'. Verifica; se confermato, correggi in modo minimo (salva, build, test) e riporta il diff.'+(c.skill?' Usa la skill '+c.skill+' per verificare e correggere.':''));
+    return '<div class="issue g-'+c.gravita+'"><div class="w">'+GL[c.gravita]+' · <code>'+esc(c.regola||'')+'</code>'+(c.confermato?' · <b style="color:#16a34a">✔ '+esc(c.confermato)+'</b>':'')+loc+skillTag(c)+'</div><p><b>'+esc(c.tecnico)+'</b></p><div class="ask"><span><i>'+esc(ask)+'</i></span><button class="b cp" data-t="'+esc(ask)+'">Copia</button>'+skillBtn(c,ask)+'</div></div>'}
+  return guidedIssue(c,withFile)}
+function guidedIssue(c,withFile){return '<div class="issue g-'+c.gravita+'"><div class="w">'+GL[c.gravita]+(c.confermato?' · <b style="color:#16a34a">✔ confermato da '+esc(c.confermato)+'</b>':'')+(withFile&&c.file?' · <a href="#" data-f="'+esc(c.file)+'">'+esc(c.file)+(c.riga?':'+c.riga:'')+'</a>':(c.riga?' · riga '+c.riga:''))+skillTag(c)+'</div><p><b>'+esc(c.cosa)+'</b></p><p>👉 '+esc(c.consiglio)+'</p><div class="ask"><span>💬 <b>Chiedi a Claude</b> (copia e incolla in chat):<br><i>'+esc(c.chiedi)+'</i></span><button class="b cp" data-t="'+esc(c.chiedi)+'">Copia</button>'+skillBtn(c,c.chiedi)+'</div></div>'}
+function copyText(t,cb){const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');document.body.removeChild(a);cb(!!ok)}catch(e){cb(false)}};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(()=>cb(true),fb)}else fb()}
+function wireIssues(root){root.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{const t=b.dataset.t;b.dataset.label=b.dataset.label||b.textContent;copyText(t,ok=>{b.textContent=ok?'Copiata ✓':'Seleziona e premi Ctrl+C';if(!ok){const sp=b.parentNode.querySelector('i');if(sp){const r=document.createRange();r.selectNodeContents(sp);const g=getSelection();g.removeAllRanges();g.addRange(r)}}setTimeout(()=>b.textContent=b.dataset.label,ok?1500:4000)})});
+  root.querySelectorAll('a[data-f]').forEach(a=>a.onclick=ev=>{ev.preventDefault();view('exp');const m=byId.get(a.dataset.f);if(m){show(m);xsc=Math.max(xsc,1.2);ox=-m.x*xsc*devicePixelRatio;oy=-m.y*xsc*devicePixelRatio}})}
+
+/* ================= VISTA PERCORSI ================= */
+const flowScreens=D.screens.filter(s=>NAV.some(e=>e.from===s.name||e.to===s.name)||s.name===START);
+const world=document.getElementById('world'),stage=document.getElementById('stage'),wires=document.getElementById('wires');
+const pos=new Map(),W=170,H=350,GX=150,GY=90;
+(function layout(){
+  // colonne = numero di passi dalla schermata iniziale (le schermate non raggiungibili vanno in fondo)
+  const depth=new Map(),roots=START?[START]:[];
+  for(const s of flowScreens)if(!NAV.some(e=>e.to===s.name)&&!roots.includes(s.name))roots.push(s.name);
+  const q=[...roots];roots.forEach(r=>depth.set(r,0));
+  while(q.length){const v=q.shift();for(const e of NAV)if(e.from===v&&!depth.has(e.to)){depth.set(e.to,depth.get(v)+1);q.push(e.to)}}
+  let maxd=Math.max(0,...depth.values());for(const s of flowScreens)if(!depth.has(s.name))depth.set(s.name,++maxd);
+  const cols=new Map();for(const s of flowScreens){const d=depth.get(s.name);if(!cols.has(d))cols.set(d,[]);cols.get(d).push(s.name)}
+  // ordina ogni colonna vicino ai "genitori" per ridurre gli incroci
+  const order=new Map();[...cols.keys()].sort((a,b)=>a-b).forEach(d=>{const c=cols.get(d);
+    c.sort((a,b)=>{const pa=NAV.filter(e=>e.to===a&&order.has(e.from)).map(e=>order.get(e.from)),pb=NAV.filter(e=>e.to===b&&order.has(e.from)).map(e=>order.get(e.from));
+      const ma=pa.length?pa.reduce((x,y)=>x+y,0)/pa.length:1e3,mb=pb.length?pb.reduce((x,y)=>x+y,0)/pb.length:1e3;return ma-mb});
+    c.forEach((n,i)=>order.set(n,i))});
+  // colonne troppo alte vanno a capo in più colonne affiancate, così la mappa resta leggibile
+  const MAXR=Math.max(3,Math.ceil(Math.sqrt(flowScreens.length/1.6)));let cx=0;const sub=[];
+  for(const d of [...cols.keys()].sort((a,b)=>a-b)){const c=cols.get(d);for(let k=0;k<c.length;k+=MAXR){sub.push({x:cx,items:c.slice(k,k+MAXR)});cx++}cx+=0.35}
+  const tallest=Math.max(...sub.map(c=>c.items.length));
+  for(const c of sub){const off=(tallest-c.items.length)*(H+GY)/2;c.items.forEach((n,i)=>pos.set(n,{x:60+c.x*(W+GX),y:50+off+i*(H+GY)}))}
+})();
+const el=new Map();
+for(const s of flowScreens){const p=pos.get(s.name);const d=document.createElement('div');d.className='scr';d.style.left=p.x+'px';d.style.top=p.y+'px';
+  d.innerHTML=(s.name===START?'<span class="start">▶ si apre qui</span>':'')+'<div class="ph">'+badge(s.file)+avviso(s)+(s.img?'<img alt="" src="'+s.img+'">':'<div class="no"><span style="font-size:34px">📱</span><b>'+esc(nice(s.name))+'</b><span>Immagine non ancora catturata</span></div>')+'</div><div class="t">'+esc(nice(s.name))+'</div>';
+  d.onclick=ev=>{ev.stopPropagation();select(s.name)};world.appendChild(d);el.set(s.name,d)}
+const bw=Math.max(...[...pos.values()].map(p=>p.x))+W+120,bh=Math.max(...[...pos.values()].map(p=>p.y))+H+140;
+world.style.width=bw+'px';world.style.height=bh+'px';wires.setAttribute('width',bw);wires.setAttribute('height',bh);
+const wireEl=[];
+NAV.forEach((e,i)=>{const a=pos.get(e.from),b=pos.get(e.to);if(!a||!b)return;
+  let x1=a.x+W,y1=a.y+H/2,x2=b.x,y2=b.y+H/2,d;
+  if(b.x>a.x){const mx=(x1+x2)/2;d=`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`}
+  else{x1=a.x+W/2;y1=a.y+H;x2=b.x+W/2;y2=b.y+H;const dy=Math.max(y1,y2)+60+((i%4)*18);d=`M${x1},${y1} C${x1},${dy} ${x2},${dy} ${x2},${y2}`}
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('class','wire');p.id='w'+i;wires.appendChild(p);
+  const len=p.getTotalLength(),mid=p.getPointAtLength(len/2);
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',mid.x);t.setAttribute('y',mid.y-8);t.setAttribute('text-anchor','middle');t.setAttribute('class','wlabel');t.textContent='👆 '+act(e);wires.appendChild(t);
+  wireEl.push({e,p,t})});
+// marcatore che viaggia lungo una freccia
+const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('r',9);dot.setAttribute('class','dot');dot.style.display='none';wires.appendChild(dot);
+let dotAnim=null;function travel(p,ms){cancelAnimationFrame(dotAnim);const L=p.getTotalLength(),t0=performance.now();dot.style.display='';
+  (function f(now){const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,pt=p.getPointAtLength(L*e);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);if(k<1)dotAnim=requestAnimationFrame(f)})(t0)}
+// zoom e spostamento
+let sc=1,tx=0,ty=0;const apply=()=>world.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+function fit(){const r=stage.getBoundingClientRect();sc=Math.min(1,Math.min(r.width/bw,(r.height-120)/bh));tx=(r.width-bw*sc)/2;ty=Math.max(10,(r.height-120-bh*sc)/2);apply()}
+function focus(names,zoom){const r=stage.getBoundingClientRect();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const n of names){const p=pos.get(n);if(!p)continue;x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x+W);y1=Math.max(y1,p.y+H)}
+  sc=Math.min(zoom||1.1,(r.width-80)/(x1-x0+80),(r.height-200)/(y1-y0+80));tx=r.width/2-(x0+x1)/2*sc;ty=(r.height-130)/2-(y0+y1)/2*sc;apply()}
+stage.addEventListener('wheel',e=>{e.preventDefault();world.classList.add('drag');const r=stage.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,k=e.deltaY<0?1.12:1/1.12;tx=mx-(mx-tx)*k;ty=my-(my-ty)*k;sc*=k;apply();setTimeout(()=>world.classList.remove('drag'),50)},{passive:false});
+let dr=null;stage.addEventListener('mousedown',e=>{if(e.target.closest('#tour,#help'))return;dr=[e.clientX,e.clientY,tx,ty];world.classList.add('drag')});
+addEventListener('mousemove',e=>{if(!dr)return;tx=dr[2]+e.clientX-dr[0];ty=dr[3]+e.clientY-dr[1];apply()});addEventListener('mouseup',()=>{dr=null;world.classList.remove('drag')});
+stage.addEventListener('click',e=>{if(!e.target.closest('.scr,#tour,#help'))select(null)});
+// selezione di una schermata: cosa si può fare da qui e da dove ci si arriva
+const side=document.getElementById('side');
+function highlight(names,edges){for(const[n,d]of el){d.classList.toggle('dim',!!names&&!names.includes(n));d.classList.remove('hot','sel')}
+  for(const w of wireEl){const on=edges&&edges.includes(w.e);w.p.classList.toggle('hot',!!on);w.p.classList.toggle('dim',!!edges&&!on);w.t.classList.toggle('show',!!on)}}
+function select(n){stop();if(!n){highlight(null,null);sideIntro();return}
+  const s=S.get(n),out=NAV.filter(e=>e.from===n),inn=NAV.filter(e=>e.to===n);
+  highlight([n,...out.map(e=>e.to),...inn.map(e=>e.from)],[...out,...inn]);el.get(n)?.classList.add('sel');
+  side.innerHTML='<div class="muted">Schermata</div><h1>'+esc(nice(n))+'</h1>'
+  +(s.img?'<img src="'+s.img+'" style="width:100%;max-width:200px;border-radius:14px;border:5px solid var(--phone)">':'')
+  +'<h2>Da qui puoi andare a</h2><ul>'+(out.map(e=>'<li data-n="'+esc(e.to)+'">👆 <b>'+esc(act(e))+'</b> → '+esc(nice(e.to))+'</li>').join('')||'<li class="muted">nessuna altra schermata</li>')+'</ul>'
+  +'<h2>Ci arrivi da</h2><ul>'+(inn.map(e=>'<li data-n="'+esc(e.from)+'">'+esc(nice(e.from))+' <small>con «'+esc(act(e))+'»</small></li>').join('')||'<li class="muted">'+(n===START?'è la prima schermata che si apre':'dal menu o da un\'altra parte dell\'app')+'</li>')+'</ul>'
+  +(s.dati.length?'<h2>Dati che usa</h2><div>'+esc(s.dati.slice(0,8).join(', '))+'</div>':'')
+  +(s.logica.length?'<h2>Regole e calcoli</h2><div>'+esc(s.logica.slice(0,8).join(', '))+'</div>':'')
+  +((byFile.get(s.file)||[]).length?'<h2>⚠ Da sistemare in questa schermata</h2>'+byFile.get(s.file).slice(0,5).map(c=>issueHtml(c,false)).join(''):'')
+  +'<h2>Per chi programma</h2><div class="muted">'+esc(s.file)+':'+s.line+'</div><p><button class="b" id="toCode">🧩 Vedi nel codice</button></p>';
+  side.querySelectorAll('li[data-n]').forEach(li=>li.onclick=()=>{select(li.dataset.n);focus([li.dataset.n],1)});wireIssues(side);
+  document.getElementById('toCode').onclick=()=>{view('exp');const m=byId.get(s.file);if(m){show(m);xsc=Math.max(xsc,1.2);ox=-m.x*xsc*devicePixelRatio;oy=-m.y*xsc*devicePixelRatio}}}
+function sideIntro(){side.innerHTML='<h1>Come funziona l\'app</h1><p>'+flowScreens.length+' schermate collegate da '+NAV.length+' azioni.'+(START?' Si apre su <b>'+esc(nice(START))+'</b>.':'')+'</p>'+(CRIT.length?'<p>🚦 <a href="#" id="goFix">'+CRIT.filter(c=>c.gravita==='alta').length+' cose urgenti e '+CRIT.filter(c=>c.gravita==='media').length+' importanti da sistemare</a>. Le schermate con il bollino ⚠ ne hanno qualcuna.</p>':'')+'<p class="muted">Clicca una schermata per vedere dove porta e da dove ci si arriva. Premi ▶ per un percorso animato.</p>'
+  +'<h2>Schermate più collegate</h2><ul>'+flowScreens.map(s=>({n:s.name,k:NAV.filter(e=>e.from===s.name||e.to===s.name).length})).sort((a,b)=>b.k-a.k).slice(0,8).map(x=>'<li data-n="'+esc(x.n)+'">'+esc(nice(x.n))+' <small>'+x.k+' collegamenti</small></li>').join('')+'</ul>';
+  side.querySelectorAll('li[data-n]').forEach(li=>li.onclick=()=>{select(li.dataset.n);focus([li.dataset.n],1)});
+  const gf=document.getElementById('goFix');if(gf)gf.onclick=e=>{e.preventDefault();view('fix')}}
+// percorsi guidati: dalla schermata iniziale fino alle schermate più lontane
+const paths=[];(function(){if(!flowScreens.length)return;const from=START||flowScreens[0].name;const prev=new Map([[from,null]]),q=[from];
+  while(q.length){const v=q.shift();for(const e of NAV)if(e.from===v&&!prev.has(e.to)){prev.set(e.to,e);q.push(e.to)}}
+  const leaves=[...prev.keys()].filter(n=>n!==from);
+  const build=n=>{const r=[];for(let e=prev.get(n);e;e=prev.get(e.from))r.unshift(e);return r};
+  const all=leaves.map(build).sort((a,b)=>b.length-a.length);const seen=new Set();
+  for(const p of all){const key=p.map(e=>e.to).join('>');if([...seen].some(k=>k.startsWith(key)))continue;seen.add(key);paths.push(p);if(paths.length>=12)break}
+  paths.sort((a,b)=>b.length-a.length)})();
+const selP=document.getElementById('paths');
+paths.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=nice(p[0].from)+' → '+p.map(e=>nice(e.to)).join(' → ');selP.appendChild(o)});
+if(!paths.length){selP.innerHTML='<option>Nessun percorso trovato</option>'}
+let step=-1,timer=null;const cap=document.getElementById('cap'),bar=document.querySelector('#bar i'),playB=document.getElementById('play');
+function showStep(i){const p=paths[+selP.value];if(!p)return;step=Math.max(-1,Math.min(i,p.length-1));
+  if(step<0){const n=p[0].from;highlight([n],[]);el.get(n).classList.add('hot');focus([n],1);cap.innerHTML='<b>Passo 1 di '+(p.length+1)+'.</b> L\'app si apre su <b>'+esc(nice(n))+'</b>.'+' È la prima schermata che vede chi la usa.';bar.style.width=(100/(p.length+1))+'%';return}
+  const e=p[step];highlight(p.slice(0,step+1).flatMap(x=>[x.from,x.to]),[e]);el.get(e.to).classList.add('hot');focus([e.from,e.to],1);
+  const w=wireEl.find(x=>x.e===e);if(w)setTimeout(()=>travel(w.p,1100),350);
+  const t=S.get(e.to);cap.innerHTML='<b>Passo '+(step+2)+' di '+(p.length+1)+'.</b> Da <b>'+esc(nice(e.from))+'</b> tocchi <b>«'+esc(act(e))+'»</b> e arrivi a <b>'+esc(nice(e.to))+'</b>.'+(step===p.length-1?' Fine del percorso.':'');
+  bar.style.width=((step+2)*100/(p.length+1))+'%'}
+function stop(){clearInterval(timer);timer=null;playB.textContent='▶ Guarda'}
+playB.onclick=()=>{if(timer){stop();return}const p=paths[+selP.value];if(!p)return;if(step>=p.length-1)step=-2;showStep(step+1);playB.textContent='⏸ Pausa';
+  timer=setInterval(()=>{if(step>=p.length-1){stop();return}showStep(step+1)},2800)};
+document.getElementById('next').onclick=()=>{stop();showStep(step+1)};document.getElementById('prev').onclick=()=>{stop();showStep(step-1)};
+selP.onchange=()=>{stop();step=-1;showStep(-1)};document.getElementById('fitB').onclick=()=>{stop();select(null);fit()};
+document.getElementById('hideHelp').onclick=e=>{e.preventDefault();document.getElementById('help').remove();try{localStorage.setItem('mappa-help','1')}catch(_){}};
+try{if(localStorage.getItem('mappa-help'))document.getElementById('help').remove()}catch(_){}
+function applyGuide(){const h=document.getElementById('help');if(h)h.style.display=G?'':'none';
+  const b=document.getElementById('tGuide');b.classList.toggle('on',G);b.textContent=G?'🎓 Easy: on':'🎓 Easy: off';
+  const tabs=document.querySelector('.tabs');if(G)tabs.prepend(document.getElementById('tFlow'));else tabs.prepend(document.getElementById('tExp'))}
+if(!flowScreens.length){document.getElementById('tour').remove();side.innerHTML='<p>Non ho trovato collegamenti tra schermate in questo progetto. Usa le altre viste.</p>'}else sideIntro();
+
+/* ================= VISTA SCHERMATE ================= */
+const cards=document.getElementById('cards');
+function renderCards(q){q=(q||'').toLowerCase();cards.innerHTML='';
+  if(!D.screens.length){cards.innerHTML='<p class="muted">Non ho trovato schermate in questo progetto.</p>';return}
+  for(const s of D.screens){if(q&&!(s.name+' '+s.route+' '+s.dati.join(' ')).toLowerCase().includes(q))continue;
+    const c=document.createElement('div');c.className='card';
+    const row=(k,v)=>v&&v.length?'<div><div class="k">'+k+'</div><div class="v">'+esc(Array.isArray(v)?v.slice(0,6).join(', ')+(v.length>6?'…':''):v)+'</div></div>':'';
+    c.innerHTML=badge(s.file)+(s.vecchia?'<div class="k">⏳ foto non aggiornata</div>':s.bozza?'<div class="k">✏️ disegno ricavato dal codice</div>':'')+'<div class="phone">'+(s.img?'<img alt="" src="'+s.img+'">':'📱<br>Immagine non ancora catturata')+'</div><h3>'+esc(nice(s.name))+'</h3>'
+    +row('Porta a',NAV.filter(e=>e.from===s.name).map(e=>nice(e.to)))+row('Gestita da',s.vm)+row('Dati che usa',s.dati)
+    +'<button class="b">🎬 Vedi nei percorsi</button>';
+    c.querySelector('button').onclick=()=>{view('flow');if(el.has(s.name)){select(s.name);focus([s.name],1)}};cards.appendChild(c)}}
+renderCards();document.getElementById('qa').oninput=e=>renderCards(e.target.value);
+
+/* ================= VISTA ESPERTI ================= */
+const N=D.nodes.map((n,i)=>({...n,i,x:Math.cos(i)*300*Math.random(),y:Math.sin(i)*300*Math.random(),vx:0,vy:0}));
+const byId=new Map(N.map(n=>[n.id,n]));const E=[];for(let k=0;k+1<D.edges.length;k+=2){const a=N[D.edges[k]],b=N[D.edges[k+1]];if(a&&b)E.push([a,b])}
+const SUB=D.sub||{nomi:[],di:[]};N.forEach((n,i)=>{const s=SUB.di[i];n.sub=s>=0?SUB.nomi[s]:'(isolato)'});
+let colBy='group';const groups=[...new Set(N.map(n=>n.group))],subs=[...SUB.nomi,'(isolato)'];
+const col=n=>colBy==='sub'?(n.sub==='(isolato)'?'#9ca3af':`hsl(${(subs.indexOf(n.sub)*137.5)%360} 60% 50%)`):`hsl(${(groups.indexOf(n.group)*137.5)%360} 60% 50%)`;
+if(!SUB.nomi.length)document.getElementById('colBy').remove();
+else document.querySelectorAll('#colBy [data-c]').forEach(b=>{b.style.opacity=b.dataset.c===colBy?1:.55;b.onclick=()=>{colBy=b.dataset.c;document.querySelectorAll('#colBy [data-c]').forEach(x=>x.style.opacity=x.dataset.c===colBy?1:.55);if(typeof draw==='function')draw()}});
+const c=document.getElementById('c'),x=c.getContext('2d');let CW,CH,xsc=1,ox=0,oy=0,sel=null,hit=new Set(),ticks=0;
+function rs(){CW=c.width=c.clientWidth*devicePixelRatio;CH=c.height=c.clientHeight*devicePixelRatio}addEventListener('resize',rs);
+const r=n=>3+Math.sqrt(n.lines)/4;
+function stepX(){for(const a of N){for(const b of N){if(a===b)continue;const dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01;if(d2<90000){const f=600/d2;a.vx+=dx*f;a.vy+=dy*f}}a.vx-=a.x*.002;a.vy-=a.y*.002}
+for(const[a,b]of E){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-60)*.004;a.vx+=dx/d*f*d/10;a.vy+=dy/d*f*d/10;b.vx-=dx/d*f*d/10;b.vy-=dy/d*f*d/10}
+for(const n of N){n.vx*=.6;n.vy*=.6;n.x+=Math.max(-20,Math.min(20,n.vx));n.y+=Math.max(-20,Math.min(20,n.vy))}}
+function draw(){if(!CW)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,CW,CH);x.setTransform(xsc*devicePixelRatio,0,0,xsc*devicePixelRatio,CW/2+ox,CH/2+oy);
+const near=sel?new Set([sel,...E.filter(e=>e[0]===sel||e[1]===sel).flat()]):null;
+x.lineWidth=.6/xsc;x.globalAlpha=edgeAlpha;for(const[a,b]of E){const on=near&&(a===sel||b===sel);x.strokeStyle=on?'rgba(234,88,12,.9)':'rgba(120,113,108,.25)';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}
+for(const n of N){const dim=(near&&!near.has(n))||(hit.size&&!hit.has(n));x.globalAlpha=dim?.15:1;x.fillStyle=col(n);x.beginPath();x.arc(n.x,n.y,r(n),0,7);x.fill();
+const cl=byFile.get(n.id);if(cl){x.strokeStyle={alta:'#dc2626',media:'#ea580c',bassa:'#ca8a04'}[worst(cl)];x.lineWidth=(worst(cl)==='bassa'?1.2:2.4)/xsc;x.beginPath();x.arc(n.x,n.y,r(n)+2.5/xsc,0,7);x.stroke();x.lineWidth=.6/xsc}
+if(n===sel||hit.has(n)||xsc>1.6){x.fillStyle=getComputedStyle(document.body).color;x.font=(11/xsc)+'px system-ui';x.fillText(n.id.split('/').pop(),n.x+r(n)+2,n.y+3)}}x.globalAlpha=1}
+function fitX(){let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const n of N){a=Math.min(a,n.x);b=Math.min(b,n.y);c2=Math.max(c2,n.x);d=Math.max(d,n.y)}
+xsc=Math.min(CW/devicePixelRatio/(c2-a+80),CH/devicePixelRatio/(d-b+80));ox=-(a+c2)/2*xsc*devicePixelRatio;oy=-(b+d)/2*xsc*devicePixelRatio}
+let laidOut=false,intro=null;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function layoutX(){laidOut=true;for(let i=0;i<350;i++)stepX();let mr=1;for(const n of N){n.vx=0;n.vy=0;n.fx=n.x;n.fy=n.y;mr=Math.max(mr,Math.hypot(n.x,n.y))}
+  for(const n of N)n.delay=Math.hypot(n.fx,n.fy)/mr*500;fitX();if(!calm)intro=performance.now()}
+const easeOut=k=>1-Math.pow(1-k,3);let edgeAlpha=1;
+(function loop(now){if(!document.getElementById('exp').classList.contains('hidden')){if(!laidOut){rs();layoutX()}
+  if(intro!==null){const t=now-intro;let done=true;for(const n of N){const k=Math.max(0,Math.min(1,(t-n.delay)/900));if(k<1)done=false;const e=easeOut(k);n.x=n.fx*e;n.y=n.fy*e}
+    edgeAlpha=Math.max(0,Math.min(1,(t-700)/700));if(done&&edgeAlpha>=1){intro=null;for(const n of N){n.x=n.fx;n.y=n.fy}}}
+  draw()}requestAnimationFrame(loop)})(performance.now());
+const toW=e=>{const b=c.getBoundingClientRect();return[((e.clientX-b.left)*devicePixelRatio-CW/2-ox)/(xsc*devicePixelRatio),((e.clientY-b.top)*devicePixelRatio-CH/2-oy)/(xsc*devicePixelRatio)]};
+c.addEventListener('wheel',e=>{e.preventDefault();xsc*=e.deltaY<0?1.15:1/1.15},{passive:false});
+let xd=null;c.addEventListener('mousedown',e=>xd=[e.clientX,e.clientY,ox,oy,false]);
+addEventListener('mousemove',e=>{if(!xd)return;const dx=e.clientX-xd[0],dy=e.clientY-xd[1];if(Math.abs(dx)+Math.abs(dy)>3)xd[4]=true;ox=xd[2]+dx*devicePixelRatio;oy=xd[3]+dy*devicePixelRatio});
+addEventListener('mouseup',e=>{if(xd&&!xd[4]){const[wx,wy]=toW(e);let best=null,bd=1e9;for(const n of N){const d=Math.hypot(n.x-wx,n.y-wy);if(d<r(n)+6/xsc&&d<bd){bd=d;best=n}}show(best)}xd=null});
+function show(n){sel=n;const i=document.getElementById('info');if(!n){i.textContent='Clicca un nodo per vedere cosa usa e chi lo usa.';return}
+const out=E.filter(e=>e[0]===n).map(e=>e[1]),inn=E.filter(e=>e[1]===n).map(e=>e[0]);
+const li=a=>a.map(m=>'<li data-id="'+esc(m.id)+'">'+esc(m.id)+'</li>').join('')||'<li class="muted">nessuno</li>';
+i.innerHTML='<h2>File</h2><div>'+esc(n.id)+'</div><div class="muted">'+n.lines+' righe · '+esc(n.group)+(SUB.nomi.length?' · sottosistema '+esc(n.sub):'')+'</div>'+((byFile.get(n.id)||[]).length?'<h2>⚠ Da sistemare ('+byFile.get(n.id).length+')</h2>'+byFile.get(n.id).slice(0,8).map(c=>issueHtml(c,false)).join(''):'')+'<h2>Usa ('+out.length+')</h2><ul>'+li(out)+'</ul><h2>È usato da ('+inn.length+')</h2><ul>'+li(inn)+'</ul><h2>Dichiara ('+n.symbols.length+')</h2><ul>'+n.symbols.slice(0,60).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';
+wireIssues(i);i.querySelectorAll('li[data-id]').forEach(l=>l.onclick=()=>{const m=byId.get(l.dataset.id);show(m);ox=-m.x*xsc*devicePixelRatio;oy=-m.y*xsc*devicePixelRatio})}
+document.getElementById('q').oninput=e=>{const q=e.target.value.toLowerCase();hit=new Set(q.length<2?[]:N.filter(n=>n.id.toLowerCase().includes(q)||n.symbols.some(s=>s.toLowerCase().includes(q))))};
+
+/* ================= DA SISTEMARE ================= */
+let fixG='';function renderFix(){
+  const hasPrec=CRIT.some(c=>c.confermato),pb=document.getElementById('precBox');
+  pb.innerHTML=hasPrec?'<p class="muted">✔ = confermato dal compilatore Kotlin o da Android Lint (analisi precisa). Le altre voci vengono dall\u2019analisi veloce e vanno verificate.</p>'
+    :'<div class="issue" style="--g:#0ea5e9"><div class="w">🔬 Vuoi la certezza?</div><p>Questi risultati vengono dall\u2019<b>analisi veloce</b> (pochi secondi): sono indicativi. L\u2019<b>analisi precisa</b> usa il compilatore Kotlin e Android Lint, già presenti nel progetto, e conferma i problemi veri (di solito 3–15 minuti).</p><div class="ask"><span>💬 <b>Chiedi a Claude</b>:<br><i>/hustrail fai l\u2019analisi precisa</i></span><button class="b cp" data-t="/hustrail fai l\u2019analisi precisa">Copia</button></div></div>';
+  wireIssues(pb);
+  if(!G)pb.innerHTML=hasPrec?'<p class="muted">✔ = confermato da compilatore Kotlin / Android Lint; il resto è analisi testuale.</p>':'<p class="muted">Analisi veloce (testuale, indicativa). Conferma con compilatore Kotlin e Android Lint: <code>/hustrail precisa</code></p>';const al=document.getElementById('archList'),fl=document.getElementById('fixList');
+  al.innerHTML=ARCH.length&&(!fixG||fixG==='media')?'<h3>Come è organizzata l’app</h3>'+ARCH.map(c=>issueHtml(c,false)).join(''):'';
+  const list=CRIT.filter(c=>!fixG||(fixG==='pulizia'?c.area==='pulizia':fixG==='confermate'?!!c.confermato:c.gravita===fixG));
+  // tipi di problema importanti senza una skill: un solo pulsante per tutti, la ricerca parte solo se l'utente incolla la frase
+  const tutti=[...CRIT,...ARCH],coperti=new Set(tutti.filter(c=>skillDi(c)).map(c=>c.regola));
+  const senza=[...new Set(tutti.filter(c=>c.regola&&c.area!=='pulizia'&&c.gravita!=='bassa'&&!coperti.has(c.regola)).map(c=>c.regola))].slice(0,8);
+  const sb=document.getElementById('skillBox');
+  const frase='/hustrail cerca skill per: '+senza.join(', ');
+  sb.innerHTML=senza.length&&!fixG?'<div class="issue" style="--g:#7c3aed"><div class="w">🔎 Skill che possono aiutare</div><p>'+(G?'Per alcuni problemi ('+senza.length+') non c\u2019è ancora una skill adatta. Claude può cercarne sul web: te le mostra e non installa niente senza il tuo sì.':'Problemi senza skill: <b>'+esc(senza.join(', '))+'</b>')+'</p><div class="ask"><span><i>'+esc(frase)+'</i></span><button class="b cp" data-t="'+esc(frase)+'">Cerca skill (copia)</button></div></div>':'';
+  wireIssues(sb);
+  const cb=document.getElementById('cleanBox');
+  if(PZ&&PZ.totale&&(!fixG||fixG==='pulizia')){
+    const parti=[[PZ.simboli,'funzioni o valori mai usati'],[PZ.file,'file interi mai usati'],[PZ.commentati,'blocchi di codice lasciati nei commenti'],[PZ.importInutili,'import inutili']].filter(p=>p[0]).map(p=>'<li><b>'+p[0]+'</b> '+p[1]+'</li>').join('');
+    cb.innerHTML='<div class="issue" style="--g:#16a34a"><div class="w">🧹 Proposta di pulizia</div><p><b>Nel progetto ci sono '+PZ.totale+' pezzi di codice che sembrano non servire'+(PZ.righe?' (circa '+PZ.righe+' righe)':'')+'.</b></p><ul style="margin:4px 0 6px 18px;padding:0">'+parti+'</ul>'
+      +'<p>👉 Puoi toglierli uno alla volta dall’elenco qui sotto (filtro «🧹 Codice che non serve»), oppure fare una <b>pulizia generale</b>: Claude li verifica tutti, ti mostra cosa togliere e procede a piccoli gruppi, con copia di sicurezza e prova dopo ogni gruppo. Togliere codice che non serve non cambia il funzionamento dell’app, ma la rende più facile da capire e da correggere.</p>'
+      +'<div class="ask"><span>💬 <b>Pulizia generale</b> (copia e incolla in chat):<br><i>'+esc(PZ.chiedi)+'</i></span><button class="b cp" data-t="'+esc(PZ.chiedi)+'">Copia</button></div></div>';
+    wireIssues(cb)}else cb.innerHTML='';
+  if(!G&&PZ&&PZ.totale&&(!fixG||fixG==='pulizia')){cb.innerHTML='<div class="issue" style="--g:#16a34a"><div class="w"><code>MP-CLEANUP</code></div><p><b>'+PZ.totale+' elementi rimovibili: '+PZ.simboli+' simboli, '+PZ.file+' file, '+PZ.commentati+' blocchi commentati, '+PZ.importInutili+' import.</b></p><div class="ask"><span><i>'+esc(PZ.chiedi)+'</i></span><button class="b cp" data-t="'+esc(PZ.chiedi)+'">Copia</button></div></div>';wireIssues(cb)}
+  fl.innerHTML=(list.length?'<h3>Nel codice ('+list.length+')</h3>':'<p>✅ Niente da segnalare qui.</p>')+list.slice(0,150).map(c=>issueHtml(c,true)).join('')+(list.length>150?'<p class="muted">… e altre '+(list.length-150)+'.</p>':'');
+  wireIssues(al);wireIssues(fl)}
+/* un problema alla volta: ordine fisso, quelli fatti o saltati si ricordano in questo browser */
+const CHIAVE='mappa-passi:'+D.root;
+let PASSO=(()=>{try{const v=localStorage.getItem('mappa-passo');if(v!==null)return v==='1'}catch(_){}return D.guida==='passo'})();
+let fatti=(()=>{try{return JSON.parse(localStorage.getItem(CHIAVE))||{}}catch(_){return{}}})();
+const peso=c=>c.gravita==='alta'?0:c.area==='pulizia'?4:c.gravita==='media'?(c.confermato?1:2):3;
+const passi=[...CRIT,...ARCH].map((c,i)=>({c,i})).sort((a,b)=>peso(a.c)-peso(b.c)||a.i-b.i).map(x=>x.c);
+const segno=c=>c.impronta||c.tecnico;
+function renderPasso(){
+  const box=document.getElementById('stepBox');
+  document.getElementById('vPasso').classList.toggle('on',PASSO);document.getElementById('vLista').classList.toggle('on',!PASSO);
+  box.classList.toggle('hidden',!PASSO);
+  for(const id of ['filtri','precBox','cleanBox','skillBox','archList','fixList'])document.getElementById(id).classList.toggle('hidden',PASSO);
+  if(!PASSO)return;
+  const resto=passi.filter(c=>!fatti[segno(c)]),c=resto[0],n=passi.length-resto.length;
+  box.innerHTML='<p class="muted">'+(c?'Passo '+(n+1)+' di '+passi.length:'Hai finito i '+passi.length+' passi. 🎉')+'</p>'
+    +(c?issueHtml(c,true):'')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'+(c?'<button class="b on" id="pFatto">✔ Fatto, avanti</button><button class="b" id="pSalta">Salta</button>':'')+'<button class="b" id="pDaCapo">Ricomincia</button></div>';
+  wireIssues(box);
+  const segna=v=>{if(v)fatti[segno(c)]=v;else fatti={};try{localStorage.setItem(CHIAVE,JSON.stringify(fatti))}catch(_){}renderPasso()};
+  if(c){box.querySelector('#pFatto').onclick=()=>segna('fatto');box.querySelector('#pSalta').onclick=()=>segna('salta')}
+  box.querySelector('#pDaCapo').onclick=()=>segna('')}
+const scegli=v=>{PASSO=v;try{localStorage.setItem('mappa-passo',v?'1':'0')}catch(_){}renderPasso()};
+document.getElementById('vPasso').onclick=()=>scegli(true);document.getElementById('vLista').onclick=()=>scegli(false);
+renderPasso();
+document.querySelectorAll('#fix [data-g]').forEach(b=>b.onclick=()=>{fixG=b.dataset.g;document.querySelectorAll('#fix [data-g]').forEach(x=>x.classList.toggle('on',x===b));renderFix()});renderFix();
+if(!CRIT.length&&!ARCH.length)document.getElementById('tFix').classList.add('hidden');else document.getElementById('tFix').textContent='🚦 Da sistemare ('+(CRIT.filter(c=>c.gravita!=='bassa').length+ARCH.length)+')';
+
+/* ================= SCELTA DELLA VISTA ================= */
+function view(v){for(const[id,b]of[['flow','tFlow'],['app','tApp'],['exp','tExp'],['fix','tFix']]){document.getElementById(id).classList.toggle('hidden',v!==id);document.getElementById(b).classList.toggle('on',v===id)}
+  try{localStorage.setItem('mappa-vista',v)}catch(_){}if(v==='exp'){rs();if(!laidOut)layoutX()}if(v==='flow'&&!sel)setTimeout(fit,30)}
+document.getElementById('tFlow').onclick=()=>view('flow');document.getElementById('tApp').onclick=()=>view('app');document.getElementById('tExp').onclick=()=>view('exp');document.getElementById('tFix').onclick=()=>view('fix');
+let saved=null;try{saved=localStorage.getItem('mappa-vista')}catch(_){}
+applyGuide();
+view(saved||(G?(flowScreens.length?'flow':D.screens.length?'app':'exp'):'exp'));
+document.getElementById('tGuide').onclick=()=>{G=!G;try{localStorage.setItem('mappa-guida',G?'1':'0')}catch(_){}applyGuide();renderFix();renderPasso();if(typeof sel!=='undefined'&&sel)show(sel)};if(flowScreens.length&&paths.length){setTimeout(()=>{fit();showStep(-1)},60)}
+</script></body></html>

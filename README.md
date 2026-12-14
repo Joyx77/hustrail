@@ -1,4 +1,4 @@
-# Hustrail 1.1.1
+# Hustrail 1.2.0
 
 Guida un progetto software dall'idea alla pubblicazione: mappa del codice, impatto delle modifiche, controlli, pulizie, per chi inizia e per chi lo fa di mestiere. Uso a proprio rischio: leggi le avvertenze.
 
@@ -8,6 +8,10 @@ Guida un progetto software dall'idea alla pubblicazione: mappa del codice, impat
 /plugin marketplace add Joyx77/hustrail
 /plugin install hustrail@hustrail
 ```
+
+## Hustrail agent
+
+Un aiutante che controlla e corregge il progetto entro le scelte che fai tu (di partenza chiede prima di cambiare). Per usarlo scrivi a Claude: «Usa Hustrail agent». Lo trovi anche nel tasto «🤖 Agente» della pagina della mappa.
 
 Serve Node.js 18 o successivo. Lo script di analisi non usa internet e non installa niente.
 

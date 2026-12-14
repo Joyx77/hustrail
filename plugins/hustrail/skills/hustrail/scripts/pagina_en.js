@@ -4,6 +4,14 @@
 
 module.exports = [
   ['<html lang="it">', '<html lang="en">'],
+  ["title=\"Hustrail agent: controlla e corregge il progetto per te\"","title=\"Hustrail agent: checks and fixes the project for you\""],
+  [">🤖 Agente</button>",">🤖 Agent</button>"],
+  ["È un aiutante che fa il giro completo da solo: controlla il progetto, corregge i problemi uno alla volta e prova che tutto funzioni ancora.","A helper that does the whole round by itself: it checks the project, fixes problems one at a time and verifies that everything still works."],
+  ["Decidi tu quanto può fare: di partenza chiede prima di cambiare. Non pubblica niente e non cancella i tuoi dati. Può sbagliare: salva prima una copia del progetto.","You decide how much it can do: by default it asks before changing anything. It does not publish and does not delete your data. It can make mistakes: back up your project first."],
+  ["<b>Come si usa:</b> copia questa frase e incollala nella chat di Claude.","<b>How to use it:</b> copy this sentence and paste it into the Claude chat."],
+  ["Usa Hustrail agent per controllare e correggere il progetto. Chiedimi prima di cambiare qualcosa.","Use Hustrail agent to check and fix the project. Ask me before changing anything."],
+  [">Copia la frase</button>",">Copy the sentence</button>"],
+  [">Chiudi</button>",">Close</button>"],
   ["<title>Mappa: ", "<title>Map: "],
   [">mappa del __DATE__<", ">map of __DATE__<"],
   ['title="Modalità easy: spiegazioni in parole semplici per chi non programma"', 'title="Easy mode: plain-language explanations for non-programmers"'],

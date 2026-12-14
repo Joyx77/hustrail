@@ -1,5 +1,8 @@
 # Registro delle modifiche
 
+## 1.2.0 — 14 dicembre 2026
+- Tasto «Agente» nella pagina della mappa: spiega Hustrail agent e copia la frase per usarlo.
+
 ## 1.1.1 — 14 dicembre 2026
 - Corretto: su Windows l’installazione perdeva l’intestazione della skill (fini riga).
 

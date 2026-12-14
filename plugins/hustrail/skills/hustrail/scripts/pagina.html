@@ -73,9 +73,11 @@ canvas{width:100%;height:100%;display:block;cursor:grab}
 button.b.on{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (max-width:900px){#flow{grid-template-columns:1fr 230px}#exp{grid-template-columns:1fr 240px}#help{max-width:250px}}
 @media (prefers-reduced-motion:reduce){.wire{animation:none}#world{transition:none}}
+#dAgente{max-width:460px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;padding:18px}#dAgente::backdrop{background:rgba(0,0,0,.5)}#dAgente .frase{border:1px dashed var(--line);border-radius:8px;padding:8px 10px}
 </style></head><body>
 <header><b>__TITLE__</b><span class="muted">mappa del __DATE__</span><span class="muted" id="tipoBox"></span><span class="sp"></span>
-<button class="b" id="tGuide" title="Modalità easy: spiegazioni in parole semplici per chi non programma">🎓 Easy</button><div class="tabs"><button id="tFlow">🎬 Percorsi</button><button id="tApp">📱 Schermate</button><button id="tExp">🧩 Vista esperti</button><button id="tFix">🚦 Da sistemare</button></div></header>
+<button class="b" id="tGuide" title="Modalità easy: spiegazioni in parole semplici per chi non programma">🎓 Easy</button><button class="b pri" id="tAgente" title="Hustrail agent: controlla e corregge il progetto per te">🤖 Agente</button><div class="tabs"><button id="tFlow">🎬 Percorsi</button><button id="tApp">📱 Schermate</button><button id="tExp">🧩 Vista esperti</button><button id="tFix">🚦 Da sistemare</button></div></header>
+<dialog id="dAgente"><h2 style="margin:0 0 6px">🤖 Hustrail agent</h2><p>È un aiutante che fa il giro completo da solo: controlla il progetto, corregge i problemi uno alla volta e prova che tutto funzioni ancora.</p><p class="muted">Decidi tu quanto può fare: di partenza chiede prima di cambiare. Non pubblica niente e non cancella i tuoi dati. Può sbagliare: salva prima una copia del progetto.</p><p><b>Come si usa:</b> copia questa frase e incollala nella chat di Claude.</p><p class="frase">Usa Hustrail agent per controllare e correggere il progetto. Chiedimi prima di cambiare qualcosa.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="b pri cp" data-t="Usa Hustrail agent per controllare e correggere il progetto. Chiedimi prima di cambiare qualcosa.">Copia la frase</button><form method="dialog"><button class="b">Chiudi</button></form></div></dialog>
 
 <main id="fix" class="hidden"><div style="max-width:900px;margin:0 auto">
 <h2 style="margin:4px 0 2px">Cosa sistemare nella tua app</h2>
@@ -349,5 +351,5 @@ document.getElementById('tFlow').onclick=()=>view('flow');document.getElementByI
 let saved=null;try{saved=localStorage.getItem('mappa-vista')}catch(_){}
 applyGuide();
 view(saved||(G?(flowScreens.length?'flow':D.screens.length?'app':'exp'):'exp'));
-document.getElementById('tGuide').onclick=()=>{G=!G;try{localStorage.setItem('mappa-guida',G?'1':'0')}catch(_){}applyGuide();renderFix();renderPasso();if(typeof sel!=='undefined'&&sel)show(sel)};if(flowScreens.length&&paths.length){setTimeout(()=>{fit();showStep(-1)},60)}
+wireIssues(document.getElementById('dAgente'));document.getElementById('tAgente').onclick=()=>document.getElementById('dAgente').showModal();document.getElementById('tGuide').onclick=()=>{G=!G;try{localStorage.setItem('mappa-guida',G?'1':'0')}catch(_){}applyGuide();renderFix();renderPasso();if(typeof sel!=='undefined'&&sel)show(sel)};if(flowScreens.length&&paths.length){setTimeout(()=>{fit();showStep(-1)},60)}
 </script></body></html>

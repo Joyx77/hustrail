@@ -51,7 +51,7 @@ const EXT = {
 const MAX_FILE_BYTES = 1_000_000;
 
 // ---------------------------------------------------------------- argomenti
-const RILASCIO = "1.1.1";
+const RILASCIO = "1.2.0";
 if (process.argv.includes("--version")) { console.log("hustrail " + RILASCIO); process.exit(0); }
 const argv = process.argv.slice(2);
 const flags = {};
